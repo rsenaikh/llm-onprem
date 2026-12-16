@@ -1,0 +1,20 @@
+---
+description: Цель лаборатории Vast.ai и план из 6 шагов
+alwaysApply: true
+---
+
+# План
+
+Отрепетировать деплой на Vast.ai так, будто это голый Ubuntu-сервер, а не облачный шаблон.
+
+Суть: Vast — только полигон; результат — переносимый compose-стек, а не привязка к облаку.
+
+1. **Аренда** — VM (Virtual Machine) или базовый `ubuntu:24.04` с Docker-in-Docker, без готовых LLM-шаблонов Vast. Условия как на физическом сервере заказчика.
+2. **Инфраструктура с нуля** — Docker, Docker Compose, NVIDIA Container Toolkit (`scripts/bootstrap-host.sh`), GPU в контейнеры.
+3. **Один стек в Compose** — `deploy/docker-compose.yml` + `.env`:
+   - **vLLM** — `Qwen/Qwen2.5-7B-Instruct-AWQ`
+   - **Open WebUI** — UI для пользователей
+   - **PostgreSQL** — вместо SQLite (10+ человек)
+4. **Калибровка под RTX 3060 12 ГБ** — `--max-model-len` и `--gpu-memory-utilization`, чтобы 10–15 одновременных диалогов не давали OOM.
+5. **Нагрузочный тест** — 10+ параллельных запросов (`scripts/load-test.sh`): latency/токены на пользователя, батчинг в логах vLLM, нет блокировок в Postgres.
+6. **Артефакты и teardown** — проверенные `docker-compose.yml` и `.env` в Git (у заказчика: `docker compose up -d`), инстанс на Vast уничтожить.

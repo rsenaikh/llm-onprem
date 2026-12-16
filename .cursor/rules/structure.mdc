@@ -1,0 +1,42 @@
+---
+description: Структура репо deploy/scripts/study и зачем так
+alwaysApply: true
+---
+
+# Структура («учусь + унесу заказчику»)
+
+Корень по алфавиту: `deploy` → `scripts` → `study`. Корневые папки не нумеровать. Учебное — только под `study/`.
+
+```text
+vast/
+├── deploy/                 # то, что реально едет на сервер
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── README.md           # одна команда: docker compose up -d
+├── scripts/                # помощники процесса, не часть прод-стека
+│   ├── bootstrap-host.sh   # Docker + NVIDIA toolkit на голой Ubuntu
+│   └── load-test.sh        # 10+ параллельных запросов
+└── study/                  # учёба (в конце алфавита корня)
+    ├── docs/
+    │   ├── 01-plan.md
+    │   ├── 02-vast-setup.md
+    │   ├── 03-vram-tuning.md
+    │   └── 04-load-test.md
+    └── notes/              # черновики, логи, скрины OOM/батчинга (не в прод)
+```
+
+## Зачем так
+
+- `deploy/` — единственный «продуктовый» артефакт: уехал на сервер заказчика без лишнего.
+- `scripts/` — разовые действия на хосте и тест; не смешиваются с сервисами Compose.
+- `study/docs/` — отделяет обучение от кода: план, Vast/VM, калибровка VRAM, нагрузочный отчёт.
+- `study/notes/` — сырые заметки с аренды; не засоряют Git и не попадают в `deploy/`.
+
+Итог: учишься в `study/docs/` + `study/notes/`, сдаёшь заказчику только `deploy/` (+ при желании `scripts/bootstrap-host.sh`).
+
+## Как работать
+
+- Правки продакшен-артефакта — в `deploy/`.
+- Процесс обучения и выводы — в `study/docs/`.
+- Секреты только в `deploy/.env` (не коммитить); образец — `.env.example`.
+- Итог: `docker compose up -d` на чистой Ubuntu с NVIDIA toolkit.

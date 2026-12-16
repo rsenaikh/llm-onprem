@@ -1,0 +1,22 @@
+---
+description: Как вести правила агента в .cursor/rules — один concern на файл
+alwaysApply: true
+---
+
+# Правила для агент-правил
+
+Один concern — один `.mdc` файл. Так агенту проще цепляться за нужный кусок, а править можно без переписывания всего.
+
+## Текущий набор
+
+| Файл | Содержание | Когда |
+|---|---|---|
+| `plan.mdc` | Цель и 6 шагов | alwaysApply |
+| `structure.mdc` | Дерево папок и «зачем так» | alwaysApply |
+| `conventions.mdc` | Этот файл — как дробить rules | alwaysApply |
+
+## Позже по необходимости
+
+- `deploy.mdc` — только для `deploy/**` (`globs`, не alwaysApply): нюансы Compose, vLLM, Postgres, `.env`.
+- Не сваливать всё в один «vast-lab.mdc».
+- Держать каждый rule коротким и actionable.

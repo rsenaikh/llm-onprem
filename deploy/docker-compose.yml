@@ -1,0 +1,64 @@
+# Заготовка: vLLM + Open WebUI + PostgreSQL
+# Заполнить и проверить на Vast, затем унести на сервер заказчика.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  vllm:
+    # образ и команду уточнить при калибровке
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    env_file: .env
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    command:
+      - --model=${MODEL_ID}
+      - --quantization=awq
+      - --max-model-len=${MAX_MODEL_LEN}
+      - --gpu-memory-utilization=${GPU_MEMORY_UTILIZATION}
+      - --host=0.0.0.0
+      - --port=8000
+    ports:
+      - "${VLLM_PORT:-8000}:8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vllm:
+        condition: service_healthy
+    ports:
+      - "${WEBUI_PORT:-3000}:8080"
+    volumes:
+      - open_webui_data:/app/backend/data
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - OPENAI_API_BASE_URL=http://vllm:8000/v1
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-local}
+
+volumes:
+  postgres_data:
+  hf_cache:
+  open_webui_data:

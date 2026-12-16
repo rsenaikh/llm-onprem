@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Простой нагрузочный тест OpenAI-compatible API vLLM (N параллельных запросов).
+# Пример: ./load-test.sh 10 http://127.0.0.1:8000
+
+set -euo pipefail
+
+CONCURRENCY="${1:-10}"
+BASE_URL="${2:-http://127.0.0.1:8000}"
+API_KEY="${OPENAI_API_KEY:-sk-local}"
+MODEL="${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct-AWQ}"
+
+TMPDIR="$(mktemp -d)"
+trap 'rm -rf "${TMPDIR}"' EXIT
+
+echo "Concurrent=${CONCURRENCY}  endpoint=${BASE_URL}/v1/chat/completions  model=${MODEL}"
+
+one_request() {
+  local i="$1"
+  local out="${TMPDIR}/r${i}.txt"
+  local code
+  code="$(curl -sS -o "${out}" -w "%{http_code} %{time_total}" \
+    -H "Authorization: Bearer ${API_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"model\":\"${MODEL}\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello in one short sentence. Request ${i}.\"}],\"max_tokens\":64,\"temperature\":0.2}" \
+    "${BASE_URL}/v1/chat/completions" || true)"
+  echo "${i} ${code}" >> "${TMPDIR}/summary.txt"
+}
+
+for i in $(seq 1 "${CONCURRENCY}"); do
+  one_request "${i}" &
+done
+wait
+
+echo "--- summary (id http_code seconds) ---"
+sort -n "${TMPDIR}/summary.txt"
+echo "--- sample body (request 1) ---"
+head -c 500 "${TMPDIR}/r1.txt" || true
+echo

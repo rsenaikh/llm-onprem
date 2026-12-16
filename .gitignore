@@ -1,0 +1,17 @@
+# secrets / local env
+deploy/.env
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+
+# notes: сырые логи и скрины с аренды
+study/notes/*
+!study/notes/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
