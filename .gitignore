@@ -9,9 +9,17 @@ deploy/.env
 study/notes/*
 !study/notes/.gitkeep
 
+# Vast API key (никогда не коммитить)
+scripts/vast/vast-api-key.txt
+**/vast-api-key.txt
+
 # OS / editor
 .DS_Store
 Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+__pycache__/
+*.pyc
+

@@ -11,8 +11,10 @@ alwaysApply: true
 
 | Файл | Содержание | Когда |
 |---|---|---|
+| `learn-loop.mdc` | **Основное:** опыт → улучшить скрипты/rules (не раздувать) | alwaysApply |
 | `plan.mdc` | Цель и 6 шагов | alwaysApply |
 | `structure.mdc` | Дерево папок и «зачем так» | alwaysApply |
+| `vast-ops.mdc` | Аренда/destroy через CLI, VM vs Serverless | alwaysApply |
 | `conventions.mdc` | Этот файл — как дробить rules | alwaysApply |
 
 ## Позже по необходимости

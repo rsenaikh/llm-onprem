@@ -15,13 +15,23 @@ vast/
 │   └── README.md           # одна команда: docker compose up -d
 ├── scripts/                # помощники процесса, не часть прод-стека
 │   ├── bootstrap-host.sh   # Docker + NVIDIA toolkit на голой Ubuntu
-│   └── load-test.sh        # 10+ параллельных запросов
+│   ├── load-test.sh        # 10+ параллельных запросов
+│   └── vast/               # всё для работы с Vast.ai (локально)
+│       ├── vast-api-key.txt   # секрет, в .gitignore
+│       ├── requirements-vast.txt
+│       ├── vast_lib.py
+│       ├── vast-search.py
+│       ├── vast-rent.py
+│       ├── vast-wait.py
+│       └── vast-destroy.py
 └── study/                  # учёба (в конце алфавита корня)
     ├── docs/
     │   ├── 01-plan.md
     │   ├── 02-vast-setup.md
     │   ├── 03-vram-tuning.md
-    │   └── 04-load-test.md
+    │   ├── 04-load-test.md
+    │   ├── 05-cli-sdk.md      # CLI / SDK / скрипты аренды
+    │   └── 06-serverless.md   # managed endpoints (не замена лабы)
     └── notes/              # черновики, логи, скрины OOM/батчинга (не в прод)
 ```
 

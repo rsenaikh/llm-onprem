@@ -1,0 +1,2 @@
+# Windows / Python 3.9: свежий vastai>=1.0 падает (syntax match). Для CLI инстансов:
+vastai==0.2.5

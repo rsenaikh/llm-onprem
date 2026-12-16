@@ -1,10 +1,15 @@
 # Vast.ai: аренда и хост
 
+CLI/SDK: [05-cli-sdk.md](05-cli-sdk.md) · Serverless: [06-serverless.md](06-serverless.md) · агент: `.cursor/rules/vast-ops.mdc`
+
+Быстрый поиск: `python scripts/vast/vast-search.py --vm`
+
 ## Что арендовать
 
-- Предложение с пометкой **VM** (Virtual Machine), либо базовый образ `ubuntu:24.04` с Docker-in-Docker
+- Предпочтительно **VM** (`vms_enabled=true`, образ `docker.io/vastai/kvm:ubuntu_terminal`) — systemd + Docker внутри
 - GPU: RTX 3060 12 ГБ (или эквивалент по VRAM)
 - Без готовых LLM-шаблонов — цель: условия как на голом сервере
+- Fallback: обычный Docker-инстанс (хуже как репетиция голого сервера)
 
 ## После входа по SSH
 
@@ -14,7 +19,5 @@
 
 ## Заметки по офферу
 
-- Instance ID:
-- Host / SSH:
-- Цена $/час:
-- Дата аренды:
+- Instance ID: `66298428` — **destroyed** 2026-12-16
+- Было: offer `66207848`, RTX 3060 full, KR, ~$0.085/h, image `vastai/kvm:ubuntu_terminal`

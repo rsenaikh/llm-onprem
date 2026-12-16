@@ -9,6 +9,8 @@ alwaysApply: true
 
 Суть: Vast — только полигон; результат — переносимый compose-стек, а не привязка к облаку.
 
+Учёба: урок → улучшить скрипты и rules (сжать/уточнить, не копить абзацы) — `learn-loop.mdc`.
+
 1. **Аренда** — VM (Virtual Machine) или базовый `ubuntu:24.04` с Docker-in-Docker, без готовых LLM-шаблонов Vast. Условия как на физическом сервере заказчика.
 2. **Инфраструктура с нуля** — Docker, Docker Compose, NVIDIA Container Toolkit (`scripts/bootstrap-host.sh`), GPU в контейнеры.
 3. **Один стек в Compose** — `deploy/docker-compose.yml` + `.env`:
