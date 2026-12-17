@@ -79,7 +79,19 @@ sudo service docker restart
 docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
 ```
 
-*Проверка:* внутри контейнера та же таблица `nvidia-smi` с вашей картой. После этого шаг 2 закрыт → [03-env.md](03-env.md).
+*Проверка:* внутри контейнера та же таблица `nvidia-smi` с вашей картой.
+
+6. **Склонируйте репозиторий, если ещё не сделали этого в шаге 0**
+
+Папка `deploy/` появляется на сервере из Git (или копированием с ноутбука), не из Docker. Публичный репозиторий лабы:
+
+```bash
+git clone https://github.com/rsenaikh/llm-onprem.git
+cd llm-onprem/deploy
+ls
+```
+
+*Проверка:* рядом лежат `docker-compose.yml` и `.env.example`. Если каталог уже есть из [00-ssh-access](00-ssh-access.md), просто `cd` в него. Дальше → [03-env.md](03-env.md).
 
 ---
 

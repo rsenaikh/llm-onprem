@@ -1,6 +1,11 @@
 Этот шаг создаёт файл **`.env`** — настройки вашего стека (`vLLM` + `Open WebUI` + `PostgreSQL`) в формате `КЛЮЧ=ЗНАЧЕНИЕ`. Его читает Docker Compose рядом с `docker-compose.yml`.
 
-Предполагается, что репозиторий уже лежит на сервере и шаг [02-docker-nvidia](02-docker-nvidia.md) выполнен.
+Предполагается, что шаг [02-docker-nvidia](02-docker-nvidia.md) выполнен и `deploy/` уже на сервере (шаг 0 или конец главы 2). Если нет:
+
+```bash
+git clone https://github.com/rsenaikh/llm-onprem.git
+cd llm-onprem/deploy
+```
 
 ### Для чего нужен `.env`
 

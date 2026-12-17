@@ -16,10 +16,21 @@
 
 На голом сервере: `../scripts/bootstrap-host.sh`
 
+## Получить код на сервере
+
+Папка `deploy/` живёт в репозитории. На чистой Ubuntu её нужно склонировать (не создаётся Docker’ом):
+
+```bash
+git clone https://github.com/rsenaikh/llm-onprem.git
+cd llm-onprem/deploy
+```
+
+Полный онбординг с нуля: `../study/docs/onprem/setup/` (шаг 0 — SSH и clone).
+
 ## Запуск (локальный стек)
 
 ```bash
-cd deploy
+# уже в каталоге deploy после git clone
 cp .env.example .env
 # пароль в POSTGRES_* и тот же в DATABASE_URL
 docker compose up -d
