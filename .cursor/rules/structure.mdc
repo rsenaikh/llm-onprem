@@ -26,14 +26,14 @@ vast/
 │       └── vast-destroy.py
 └── study/                  # учёба (в конце алфавита корня)
     ├── docs/
-    │   ├── 01-plan.md
+    │   ├── README.md          # обзор лабы (карта), не учебник
     │   ├── onprem/            # реальное железо (без Vast)
-    │   │   └── setup/         # настройка; позже procurement/ и др.
+    │   │   └── setup/         # учебник настройки; позже procurement/ и др.
     │   └── vast/              # полигон Vast.ai
     └── notes/              # черновики, логи, скрины (не в прод)
 ```
 
-Алфавит в `docs/`: `01-plan` → `onprem` → `vast`. В `onprem/` позже `procurement/` встанет перед `setup/`.
+Вход в docs: `README.md`. Дальше `onprem/` / `vast/`. В `onprem/` позже `procurement/` встанет перед `setup/`.
 
 ## Зачем так
 
@@ -50,5 +50,5 @@ vast/
 - Прод — `deploy/`. Онбординг железа — `study/docs/onprem/setup/`.
 - Уроки Vast — `study/docs/vast/` + `scripts/vast/`.
 - Секреты: `deploy/.env`, `scripts/vast/vast-api-key.txt` (не коммитить).
-- Мануалы `onprem/setup/`: живой язык «зачем + шаг + *Проверка*», не сухой конспект из трёх слов.
+- Мануалы `onprem/setup/`: живой язык «зачем + шаг + *Проверка*». Не ужимать чужой хороший текст до ярлыков (`уехать заказчику` ≠ `уехать`). Правки — точнее и полнее, не короче ради краткости.
 

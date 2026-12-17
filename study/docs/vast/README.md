@@ -1,9 +1,20 @@
 # Vast.ai (полигон)
 
-Облако только для репетиции. Мануал на реальном железе: `../onprem/`.
+Облако только для репетиции on-prem. Учебник на железе после SSH: [`../onprem/setup/`](../onprem/setup/).
+
+## Два способа взять машину
+
+Оба используют **одни и те же** скрипты в `scripts/vast/` и ключ в `scripts/vast/vast-api-key.txt`.
+
+1. **Агент** — пишешь в чат «возьми машину» / «уничтожь»; агент гоняет скрипты по правилу `.cursor/rules/vast-ops.mdc` (без ключа в чате).
+2. **Ты сам** — простой цикл из README скриптов: [`../../../scripts/vast/README.md`](../../../scripts/vast/README.md).
+
+Других «официальных» способов в этом проекте нет (ни веб-консоль, ни сырой `vastai launch` как основной путь).
+
+## Документы
 
 | Файл | О чём |
 |---|---|
-| [setup.md](setup.md) | Аренда VM / хост |
-| [cli-sdk.md](cli-sdk.md) | CLI / SDK / скрипты |
-| [serverless.md](serverless.md) | Managed endpoints (не замена on-prem) |
+| [setup.md](setup.md) | Что арендовать (VM / GPU) и что делать после SSH |
+| [cli-sdk.md](cli-sdk.md) | Установка CLI, ключ, требования |
+| [serverless.md](serverless.md) | Managed endpoints — **не** способ взять машину для этой лабы |

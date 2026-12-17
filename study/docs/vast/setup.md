@@ -1,25 +1,25 @@
-# Vast.ai: аренда и хост
+# Что арендовать и что делать после SSH
 
-CLI/SDK: [cli-sdk.md](cli-sdk.md) · Serverless: [serverless.md](serverless.md) · агент: `.cursor/rules/vast-ops.mdc`
+Способы взять машину: агент в чате или скрипты — см. [README](README.md) и [`scripts/vast/README.md`](../../../scripts/vast/README.md).
 
-После SSH на хосте — мануал железа: [`../onprem/setup/`](../onprem/setup/).
+## Что искать
 
-Быстрый поиск: `python scripts/vast/vast-search.py --vm`
+- Предпочтительно **VM** (`vms_enabled` на клиенте в наших скриптах), образ `docker.io/vastai/kvm:ubuntu_terminal` — ближе к голому серверу заказчика.
+- GPU: RTX 3060 12 ГБ (или аналог по VRAM), по возможности `gpu_frac=1`.
+- Без готовых LLM-шаблонов Vast.
 
-## Что арендовать
+Fallback: обычный Docker-инстанс (быстрее найти оффер, хуже как репетиция голой Ubuntu).
 
-- Предпочтительно **VM** (`vms_enabled=true`, образ `docker.io/vastai/kvm:ubuntu_terminal`) — systemd + Docker внутри
-- GPU: RTX 3060 12 ГБ (или эквивалент по VRAM)
-- Без готовых LLM-шаблонов — цель: условия как на голом сервере
-- Fallback: обычный Docker-инстанс (хуже как репетиция голого сервера)
+## После SSH
 
-## После входа по SSH
+Дальше не «магия Vast», а учебник железа:
 
-1. Проверить GPU: `nvidia-smi`
-2. Запустить `scripts/bootstrap-host.sh`
-3. Проверить Docker + GPU: `docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi`
+1. [`../onprem/setup/`](../onprem/setup/) — с главы про GPU/драйвер и Docker.
+2. Стек — каталог `deploy/`.
 
-## Заметки по офферу
+Краткий хостовый bootstrap, если нужен скриптом: `scripts/bootstrap-host.sh`.
+
+## Заметки по последней аренде
 
 - Instance ID: `66298428` — **destroyed** 2026-12-16
 - Было: offer `66207848`, RTX 3060 full, KR, ~$0.085/h, image `vastai/kvm:ubuntu_terminal`

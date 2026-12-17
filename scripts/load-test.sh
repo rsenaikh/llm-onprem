@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Простой нагрузочный тест OpenAI-compatible API vLLM (N параллельных запросов).
 # Пример: ./load-test.sh 10 http://127.0.0.1:8000
+#
+# Каждый воркер пишет в свой файл (не в общий summary) — иначе при CONCURRENCY=50
+# параллельный >> в один файл может склеить строки.
 
 set -euo pipefail
 
@@ -17,13 +20,14 @@ echo "Concurrent=${CONCURRENCY}  endpoint=${BASE_URL}/v1/chat/completions  model
 one_request() {
   local i="$1"
   local out="${TMPDIR}/r${i}.txt"
+  local meta="${TMPDIR}/r${i}.sum"
   local code
   code="$(curl -sS -o "${out}" -w "%{http_code} %{time_total}" \
     -H "Authorization: Bearer ${API_KEY}" \
     -H "Content-Type: application/json" \
     -d "{\"model\":\"${MODEL}\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hello in one short sentence. Request ${i}.\"}],\"max_tokens\":64,\"temperature\":0.2}" \
     "${BASE_URL}/v1/chat/completions" || true)"
-  echo "${i} ${code}" >> "${TMPDIR}/summary.txt"
+  echo "${i} ${code}" > "${meta}"
 }
 
 for i in $(seq 1 "${CONCURRENCY}"); do
@@ -32,7 +36,7 @@ done
 wait
 
 echo "--- summary (id http_code seconds) ---"
-sort -n "${TMPDIR}/summary.txt"
+cat "${TMPDIR}"/r*.sum | sort -n
 echo "--- sample body (request 1) ---"
 head -c 500 "${TMPDIR}/r1.txt" || true
 echo

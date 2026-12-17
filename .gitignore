@@ -13,6 +13,10 @@ study/notes/*
 scripts/vast/vast-api-key.txt
 **/vast-api-key.txt
 
+# ephemeral SSH endpoints from rent/wait
+ssh_*.json
+**/ssh_*.json
+
 # OS / editor
 .DS_Store
 Thumbs.db

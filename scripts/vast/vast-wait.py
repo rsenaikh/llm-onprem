@@ -40,13 +40,36 @@ def main() -> None:
             f"instance={args.instance_id} status={status!r} gpu={gpu} disk={disk} $/h={dph}"
         )
         if status == "running":
-            url = run_vastai(["ssh-url", str(args.instance_id)])
-            print((url.stdout or "").strip())
+            # Prefer direct IP:mapped-port — proxy sshN.vast.ai:ssh_port often Connection refused.
+            direct = None
+            proxy_host = proxy_port = None
             if isinstance(data, dict):
-                host = data.get("ssh_host")
-                port = data.get("ssh_port")
-                if host and port:
-                    print(f"ssh -p {port} root@{host}")
+                ip = data.get("public_ipaddr")
+                mapped = None
+                ports = data.get("ports") or {}
+                for entry in ports.get("22/tcp") or []:
+                    if entry.get("HostPort"):
+                        mapped = entry["HostPort"]
+                        break
+                if ip and mapped:
+                    direct = f"ssh -p {mapped} root@{ip}"
+                proxy_host, proxy_port = data.get("ssh_host"), data.get("ssh_port")
+            url = run_vastai(["ssh-url", str(args.instance_id)])
+            raw_url = (url.stdout or "").strip()
+            if direct:
+                print(direct)
+            elif raw_url.startswith("ssh://"):
+                # ssh://root@host:port → OpenSSH one-liner
+                rest = raw_url[len("ssh://") :]
+                user_host, _, port = rest.rpartition(":")
+                print(f"ssh -p {port} {user_host}")
+            elif raw_url:
+                print(raw_url)
+            if proxy_host and proxy_port:
+                print(
+                    f"# proxy (часто refused): ssh -p {proxy_port} root@{proxy_host}",
+                    file=sys.stderr,
+                )
             return
         if status in BAD:
             sys.exit(f"Плохой статус {status!r}: destroy и другой оффер")

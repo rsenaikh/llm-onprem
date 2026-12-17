@@ -1,44 +1,31 @@
 ---
-description: Как агенту быстро арендовать/чистить GPU на Vast.ai (CLI)
+description: Агент берёт/сдаёт GPU на Vast только через scripts/vast
 alwaysApply: true
 ---
 
 # Vast ops (агент)
 
-Два режима: **Instances/VM** (лаба) vs **Serverless** (`study/docs/vast/serverless.md`) — не путать.
+В проекте **два** способа взять машину: (1) агент по просьбе пользователя, (2) пользователь сам запускает те же скрипты. Оба пути — только `scripts/vast/*.py`. Сырой `vastai` CLI / веб / SDK / Serverless как способ аренды для лабы **не** предлагать.
+
+Serverless (`study/docs/vast/serverless.md`) — другая тема, не «взять VM под on-prem».
 
 ## Предусловия
 
-- Windows + Py3.9: `pip install -r scripts/vast/requirements-vast.txt` (`vastai==0.2.5`; ≥1.0 ломается на 3.9).
-- Ключ: `scripts/vast/vast-api-key.txt` (64 hex, UTF-8 **без BOM**). Не просить/не печатать в чат. Плейсхолдер `123456` = нет ключа.
-- Всегда вызывать через `scripts/vast/*.py` / `vast_lib` (сами подставят `--api-key`).
-- «Возьми машину» / «уничтожь» = явное согласие на $ / destroy.
+- `pip install -r scripts/vast/requirements-vast.txt` (`vastai==0.2.5` на Py3.9).
+- Ключ: `scripts/vast/vast-api-key.txt` (64 hex, без BOM). Не просить и не печатать в чат.
+- Вызывать скрипты / `vast_lib` (сами подставят `--api-key`).
+- «Возьми машину» / «уничтожь» = согласие на деньги / destroy.
 
-## Уроки с аренды (обязательно)
+## Цикл (как у человека в scripts/vast/README.md)
 
-1. **BOM** в key-файле → len=65 → `api_key` 400. Читать `utf-8-sig`, валидировать `^[a-f0-9]{64}$`.
-2. **`vms_enabled=` в query CLI 0.2.5** → Unrecognized field. Искать без него, фильтровать `row["vms_enabled"]` в Python.
-3. **`gpu_frac < 1`** — шаренная карта; предпочитать `gpu_frac == 1.0`. VM+full на 3060 часто нет в выдаче — тогда shared VM или full без VM; не молча брать shared.
-4. **SSH на Windows:** `create ssh-key C:\path\to\id_rsa.pub` сохраняет *путь* как ключ. Передавать **содержимое** файла (`ensure_ssh_pubkey`).
-5. **`--disk 64`** может дать меньше (лимит оффера) — смотреть `disk_space` после create.
-6. В ответе create бывает `instance_api_key` — **не** печатать пользователю (`redact_secrets`).
-7. `show user` на 0.2.5 может врать 400 (`owner: Extra inputs`) — не блокер, если search/create работают.
+1. `python scripts/vast/vast-search.py --vm` — показать 2–3 оффера (id, $/h, frac, vm, geo), если не сказали «бери любой».
+2. `python scripts/vast/vast-rent.py --offer-id N --yes` (или `--auto --yes` только при явном ОК).
+3. `python scripts/vast/vast-wait.py ID` → SSH.
+4. Дальше учебник `study/docs/onprem/setup/`.
+5. `python scripts/vast/vast-destroy.py ID --yes`.
 
-## Поиск / аренда
+## Ловушки (коротко)
 
-Дефолт: `python scripts/vast/vast-search.py --vm`  
-Query CLI: `gpu_name=RTX_3060 num_gpus=1 gpu_ram>=11 rentable=true direct_port_count>=1` + клиент: VM + full GPU + rel≥0.95.
+- BOM в ключе; `vms_enabled` только клиентским фильтром; предпочитать `gpu_frac==1`; SSH — содержимое `.pub`, не путь; `--disk` может урезать оффер; `instance_api_key` не печатать (`redact_secrets`); SSH: прямой `IP:ports[22]` над proxy `sshN.vast.ai:ssh_port` (proxy часто Connection refused).
 
-Образ VM: `docker.io/vastai/kvm:ubuntu_terminal`. Fallback docker-инстанс: CUDA/Ubuntu + SSH (хуже для «голой Ubuntu»).
-
-Аренда: `python scripts/vast/vast-rent.py --offer-id N --yes` или `--auto --vm --yes`  
-Ждать: `python scripts/vast/vast-wait.py ID`  
-SSH: `vastai ssh-url ID` → мануал `study/docs/onprem/setup/`  
-Teardown: `python scripts/vast/vast-destroy.py ID --yes` (stop ≠ destroy, disk $ остаётся).
-
-Перед create: показать 2–3 оффера (id, $/h, frac, vm, geo), если не было «бери любой / возьми машину».
-
-## Заметки
-
-- Instance ID / $/h → `study/docs/vast/setup.md`; сырьё → `study/notes/`.
-- Serverless — только по явной просьбе, не вместо on-prem.
+Заметки аренды: `study/docs/vast/setup.md`.
