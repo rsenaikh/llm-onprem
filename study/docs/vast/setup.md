@@ -1,6 +1,8 @@
 # Vast.ai: аренда и хост
 
-CLI/SDK: [05-cli-sdk.md](05-cli-sdk.md) · Serverless: [06-serverless.md](06-serverless.md) · агент: `.cursor/rules/vast-ops.mdc`
+CLI/SDK: [cli-sdk.md](cli-sdk.md) · Serverless: [serverless.md](serverless.md) · агент: `.cursor/rules/vast-ops.mdc`
+
+После SSH на хосте — мануал железа: [`../onprem/setup/`](../onprem/setup/).
 
 Быстрый поиск: `python scripts/vast/vast-search.py --vm`
 

@@ -3,7 +3,7 @@
 Инструменты для аренды и управления инстансами. Лаба: поиск (VM / RTX 3060) → create → SSH → destroy.
 
 Официально: [CLI Hello World](https://docs.vast.ai/cli) · [PyPI](https://pypi.org/project/vastai/) · skill: `npx skills add vast-ai/vast-cli`  
-Serverless: [06-serverless.md](06-serverless.md) · агент-плейбук: `.cursor/rules/vast-ops.mdc`
+Serverless: [serverless.md](serverless.md) · агент-плейбук: `.cursor/rules/vast-ops.mdc`
 
 ## Install (эта машина)
 
@@ -84,7 +84,7 @@ vast.search_offers(query="gpu_name=RTX_3060 num_gpus=1")
 vast.show_instances()
 ```
 
-Serverless-клиент (`from vastai import Serverless`) — в свежих пакетах; см. `06-serverless.md`.
+Serverless-клиент (`from vastai import Serverless`) — в свежих пакетах; см. [serverless.md](serverless.md).
 
 ## Чеклист
 

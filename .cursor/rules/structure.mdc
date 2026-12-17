@@ -10,9 +10,9 @@ alwaysApply: true
 ```text
 vast/
 ├── deploy/                 # то, что реально едет на сервер
-│   ├── docker-compose.yml
-│   ├── .env.example
-│   └── README.md           # одна команда: docker compose up -d
+│   ├── docker-compose.yml  # URL только через ${ENV}; profiles local-db/local-vllm
+│   ├── .env.example        # DATABASE_URL, OPENAI_API_BASE_URL, COMPOSE_PROFILES
+│   └── README.md           # docker compose up -d
 ├── scripts/                # помощники процесса, не часть прод-стека
 │   ├── bootstrap-host.sh   # Docker + NVIDIA toolkit на голой Ubuntu
 │   ├── load-test.sh        # 10+ параллельных запросов
@@ -27,26 +27,28 @@ vast/
 └── study/                  # учёба (в конце алфавита корня)
     ├── docs/
     │   ├── 01-plan.md
-    │   ├── 02-vast-setup.md
-    │   ├── 03-vram-tuning.md
-    │   ├── 04-load-test.md
-    │   ├── 05-cli-sdk.md      # CLI / SDK / скрипты аренды
-    │   └── 06-serverless.md   # managed endpoints (не замена лабы)
-    └── notes/              # черновики, логи, скрины OOM/батчинга (не в прод)
+    │   ├── onprem/            # реальное железо (без Vast)
+    │   │   └── setup/         # настройка; позже procurement/ и др.
+    │   └── vast/              # полигон Vast.ai
+    └── notes/              # черновики, логи, скрины (не в прод)
 ```
+
+Алфавит в `docs/`: `01-plan` → `onprem` → `vast`. В `onprem/` позже `procurement/` встанет перед `setup/`.
 
 ## Зачем так
 
-- `deploy/` — единственный «продуктовый» артефакт: уехал на сервер заказчика без лишнего.
-- `scripts/` — разовые действия на хосте и тест; не смешиваются с сервисами Compose.
-- `study/docs/` — отделяет обучение от кода: план, Vast/VM, калибровка VRAM, нагрузочный отчёт.
-- `study/notes/` — сырые заметки с аренды; не засоряют Git и не попадают в `deploy/`.
+- `deploy/` — продуктовый артефакт заказчику.
+- `scripts/` — bootstrap и тесты, не сервисы Compose.
+- `study/docs/onprem/` — мануал для реального сервера.
+- `study/docs/vast/` — только аренда/CLI полигона.
+- `study/notes/` — сырьё, не в `deploy/`.
 
-Итог: учишься в `study/docs/` + `study/notes/`, сдаёшь заказчику только `deploy/` (+ при желании `scripts/bootstrap-host.sh`).
+Итог: on-prem мануал без облака; Vast отдельно. Заказчику — `deploy/` (+ `scripts/bootstrap-host.sh`).
 
 ## Как работать
 
-- Правки продакшен-артефакта — в `deploy/`.
-- Процесс обучения и выводы — в `study/docs/`.
-- Секреты только в `deploy/.env` (не коммитить); образец — `.env.example`.
-- Итог: `docker compose up -d` на чистой Ubuntu с NVIDIA toolkit.
+- Прод — `deploy/`. Онбординг железа — `study/docs/onprem/setup/`.
+- Уроки Vast — `study/docs/vast/` + `scripts/vast/`.
+- Секреты: `deploy/.env`, `scripts/vast/vast-api-key.txt` (не коммитить).
+- Мануалы `onprem/setup/`: живой язык «зачем + шаг + *Проверка*», не сухой конспект из трёх слов.
+

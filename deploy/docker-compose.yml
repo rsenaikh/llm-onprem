@@ -1,11 +1,18 @@
-# Заготовка: vLLM + Open WebUI + PostgreSQL
-# Заполнить и проверить на Vast, затем унести на сервер заказчика.
+# vLLM + Open WebUI + PostgreSQL
+# Подключения только из .env — внешний кластер без правки этого файла.
+# Локально: COMPOSE_PROFILES=local-db,local-vllm
+# Внешние DB/API: убрать профили, задать DATABASE_URL и OPENAI_API_BASE_URL
 
 services:
   postgres:
     image: postgres:16-alpine
+    profiles: ["local-db"]
     restart: unless-stopped
     env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -15,25 +22,28 @@ services:
       retries: 10
 
   vllm:
-    # образ и команду уточнить при калибровке
     image: vllm/vllm-openai:latest
+    profiles: ["local-vllm"]
     restart: unless-stopped
     env_file: .env
     runtime: nvidia
     environment:
-      - NVIDIA_VISIBLE_DEVICES=all
+      NVIDIA_VISIBLE_DEVICES: all
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
     command:
       - --model=${MODEL_ID}
-      - --quantization=awq
+      - --quantization=${VLLM_QUANTIZATION:-awq}
       - --max-model-len=${MAX_MODEL_LEN}
       - --gpu-memory-utilization=${GPU_MEMORY_UTILIZATION}
       - --host=0.0.0.0
       - --port=8000
+      - --api-key=${OPENAI_API_KEY:-sk-local}
     ports:
       - "${VLLM_PORT:-8000}:8000"
     volumes:
       - hf_cache:/root/.cache/huggingface
     healthcheck:
+      # /health обычно без ключа; /v1/* требуют Authorization, если задан --api-key
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
       timeout: 5s
@@ -47,16 +57,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        required: false
       vllm:
         condition: service_healthy
+        required: false
     ports:
       - "${WEBUI_PORT:-3000}:8080"
     volumes:
       - open_webui_data:/app/backend/data
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      - OPENAI_API_BASE_URL=http://vllm:8000/v1
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-sk-local}
+      DATABASE_URL: ${DATABASE_URL}
+      OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-local}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
 
 volumes:
   postgres_data:

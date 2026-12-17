@@ -17,8 +17,8 @@ alwaysApply: true
 | `vast-ops.mdc` | Аренда/destroy через CLI, VM vs Serverless | alwaysApply |
 | `conventions.mdc` | Этот файл — как дробить rules | alwaysApply |
 
-## Позже по необходимости
+## Также
 
-- `deploy.mdc` — только для `deploy/**` (`globs`, не alwaysApply): нюансы Compose, vLLM, Postgres, `.env`.
+- `deploy.mdc` — `globs: deploy/**`: конфиг только через `.env`, profiles, без хардкода URL в compose.
 - Не сваливать всё в один «vast-lab.mdc».
 - Держать каждый rule коротким и actionable.

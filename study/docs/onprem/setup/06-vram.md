@@ -1,4 +1,6 @@
-# Калибровка VRAM (RTX 3060 12 ГБ)
+# 6. Калибровка VRAM (RTX 3060 12 ГБ)
+
+Чеклист шага плана. Параметры — в `deploy/.env`.
 
 ## Параметры vLLM
 
@@ -20,3 +22,5 @@
 MAX_MODEL_LEN=
 GPU_MEMORY_UTILIZATION=
 ```
+
+Ок → [07-load-test.md](07-load-test.md)

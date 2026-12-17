@@ -9,7 +9,7 @@ alwaysApply: true
 
 Суть: Vast — только полигон; результат — переносимый compose-стек, а не привязка к облаку.
 
-Учёба: урок → улучшить скрипты и rules (сжать/уточнить, не копить абзацы) — `learn-loop.mdc`.
+Учёба: урок → улучшить скрипты и rules — `learn-loop.mdc`. Мануал железа: `study/docs/onprem/setup/`; полигон: `study/docs/vast/`.
 
 1. **Аренда** — VM (Virtual Machine) или базовый `ubuntu:24.04` с Docker-in-Docker, без готовых LLM-шаблонов Vast. Условия как на физическом сервере заказчика.
 2. **Инфраструктура с нуля** — Docker, Docker Compose, NVIDIA Container Toolkit (`scripts/bootstrap-host.sh`), GPU в контейнеры.
@@ -17,6 +17,7 @@ alwaysApply: true
    - **vLLM** — `Qwen/Qwen2.5-7B-Instruct-AWQ`
    - **Open WebUI** — UI для пользователей
    - **PostgreSQL** — вместо SQLite (10+ человек)
+   - **Принцип:** `DATABASE_URL` / `OPENAI_API_BASE_URL` и секреты только в `.env`; profiles `local-db`/`local-vllm`; внешний кластер = смена `.env`, без правки compose и без rebuild (см. `deploy.mdc`).
 4. **Калибровка под RTX 3060 12 ГБ** — `--max-model-len` и `--gpu-memory-utilization`, чтобы 10–15 одновременных диалогов не давали OOM.
 5. **Нагрузочный тест** — 10+ параллельных запросов (`scripts/load-test.sh`): latency/токены на пользователя, батчинг в логах vLLM, нет блокировок в Postgres.
 6. **Артефакты и teardown** — проверенные `docker-compose.yml` и `.env` в Git (у заказчика: `docker compose up -d`), инстанс на Vast уничтожить.

@@ -1,0 +1,14 @@
+---
+description: Принцип конфигурации deploy — всё через .env
+globs: deploy/**
+alwaysApply: false
+---
+
+# Deploy config
+
+Подключения к БД и внешним сервисам — **только** из `.env`, без правки `docker-compose.yml` и без пересборки образов.
+
+- Обязательно в `.env`: `DATABASE_URL`, `OPENAI_API_BASE_URL`, `OPENAI_API_KEY`
+- Локальные Postgres/vLLM: `COMPOSE_PROFILES=local-db,local-vllm`
+- Внешний кластер: другие URL + пустой `COMPOSE_PROFILES`
+- Не хардкодить хосты `postgres` / `vllm` в compose `environment` — только `${VAR}`

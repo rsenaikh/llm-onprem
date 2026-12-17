@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Vast ops (агент)
 
-Два режима: **Instances/VM** (лаба) vs **Serverless** (`study/docs/06-serverless.md`) — не путать.
+Два режима: **Instances/VM** (лаба) vs **Serverless** (`study/docs/vast/serverless.md`) — не путать.
 
 ## Предусловия
 
@@ -33,12 +33,12 @@ Query CLI: `gpu_name=RTX_3060 num_gpus=1 gpu_ram>=11 rentable=true direct_port_c
 
 Аренда: `python scripts/vast/vast-rent.py --offer-id N --yes` или `--auto --vm --yes`  
 Ждать: `python scripts/vast/vast-wait.py ID`  
-SSH: `vastai ssh-url ID` → `bootstrap-host.sh` → `deploy/`  
+SSH: `vastai ssh-url ID` → мануал `study/docs/onprem/setup/`  
 Teardown: `python scripts/vast/vast-destroy.py ID --yes` (stop ≠ destroy, disk $ остаётся).
 
 Перед create: показать 2–3 оффера (id, $/h, frac, vm, geo), если не было «бери любой / возьми машину».
 
 ## Заметки
 
-- Instance ID / $/h → `study/docs/02-vast-setup.md`; сырьё → `study/notes/`.
-- Serverless — только по явной просьбе.
+- Instance ID / $/h → `study/docs/vast/setup.md`; сырьё → `study/notes/`.
+- Serverless — только по явной просьбе, не вместо on-prem.
