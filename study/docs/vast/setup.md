@@ -10,11 +10,15 @@
 
 Fallback: обычный Docker-инстанс (быстрее найти оффер, хуже как репетиция голой Ubuntu).
 
+## SSH-ключ
+
+До аренды на твоём ПК должна быть пара ключей; `vast-rent` загружает **содержимое** `.pub` (по умолчанию `id_ed25519.pub`, иначе `id_rsa.pub`, либо `--ssh-pub`). Создание и вход по ключу: [`../onprem/setup/00-ssh-access.md`](../onprem/setup/00-ssh-access.md) и [`scripts/vast/README.md`](../../../scripts/vast/README.md).
+
 ## После SSH
 
 Дальше не «магия Vast», а учебник железа:
 
-1. [`../onprem/setup/`](../onprem/setup/) — с главы про GPU/драйвер и Docker.
+1. [`../onprem/setup/`](../onprem/setup/) — SSH уже работает; с главы про GPU/драйвер и Docker.
 2. Стек — каталог `deploy/`.
 
 Краткий хостовый bootstrap, если нужен скриптом: `scripts/bootstrap-host.sh`.

@@ -1,65 +1,90 @@
-Этот шаг подготавливает «голый» Linux-сервер (Ubuntu) к запуску нейросетей в изолированных контейнерах с доступом к вашей видеокарте NVIDIA.
+Шаг 2 — поставить на хост **Docker + Compose** и **NVIDIA Container Toolkit**, чтобы контейнеры видели GPU.
 
-### Для чего нужны оба компонента:
+Предполагается: [01-gpu-driver](01-gpu-driver.md) уже ок — на хосте `nvidia-smi` показывает карту. Пакеты ставятся **в систему** (не в папку репозитория); рабочий каталог `deploy/` понадобится только с главы 3.
 
-* **Docker (и Docker Compose)** — движок контейнеров, который позволяет запускать `vLLM`, `Open WebUI`, `PostgreSQL` и `Qdrant` в отдельных изолированных «коробках» и управлять ими одним файлом `docker-compose.yml`.
-* **NVIDIA Container Toolkit** — «мост» между Docker и драйвером видеокарты на самом сервере. Без него контейнеры будут видеть только процессор (CPU), а `vLLM` не сможет задействовать видеопамять (VRAM).
+На сервере можно либо пройти команды ниже, либо одним махом: `sudo bash scripts/bootstrap-host.sh` (тот же смысл, меньше копипаста).
+
+### Зачем это нужно
+
+* **Docker / Compose** — поднимают `vLLM`, Open WebUI и PostgreSQL из `docker-compose.yml`.
+* **NVIDIA Container Toolkit** — мост: без него контейнер видит только CPU, а `vLLM` не достучится до VRAM.
+
+Docker = две части: **Client** (команда `docker`) и **Server** / демон `dockerd` (сокет `/var/run/docker.sock`). Установщик иногда ставит клиент, а демон не поднимает — тогда будет `Cannot connect to the Docker daemon`. Это не «Docker сломан навсегда», а «служба ещё не запущена».
 
 ---
 
-### Как установить на Ubuntu 24.04 / 22.04
+### Как установить на Ubuntu 22.04 / 24.04
 
-Поскольку процедура требует ввода команд в терминале, выполняйте шаги последовательно.
+Под `root` `usermod` / `newgrp` не нужны. Под обычным пользователем после установки Docker — `sudo usermod -aG docker $USER` и новый логин (или `newgrp docker`).
 
-1. **Обновите пакеты и установите Docker с плагином Compose**
-Самый быстрый официальный способ для Ubuntu — через скрипт от Docker:
+1. **Поставьте Docker Engine и плагин Compose**
+
+Официальный скрипт (на части образов предупредит, что `docker` уже есть — для свежей установки обычно нормально дождаться конца):
+
 ```bash
 curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
-newgrp docker
-
 ```
 
+Альтернатива без скрипта — шаги из `scripts/bootstrap-host.sh` (репозиторий Docker CE + `apt install`).
 
-*Проверка:* введите `docker --version` и `docker compose version` — в терминале должны появиться номера версий без ошибок.
+*Проверка:* `docker --version` и `docker compose version` печатают версии. Затем:
+
+```bash
+docker version
+```
+
+Нужны **оба** блока: `Client` и `Server`. Если только Client и строка `Cannot connect to the Docker daemon` — демон не запущен. Поднимите:
+
+```bash
+service docker start
+# или: systemctl start docker
+docker version
+```
+
+Снова должны быть Client **и** Server. Если `systemctl enable` / `enable --now` ругаются (`unable to enable the docker service`), а `service docker start` помогает — запомните: после **reboot** хоста демон может снова не подняться сам; достаточно повторить `service docker start` перед работой.
+
 2. **Добавьте репозиторий NVIDIA Container Toolkit**
-Эти команды прописывают официальный источник пакетов NVIDIA в вашу систему:
+
 ```bash
 curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
   && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
   sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
   sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-
 ```
 
+*Проверка:* команда без ошибок; в `/etc/apt/sources.list.d/nvidia-container-toolkit.list` есть строка репозитория.
 
-*Проверка:* команда должна завершиться без сообщений об ошибках (`Permission denied` или `curl: failed`).
-3. **Установите NVIDIA Container Toolkit**
-Обновите список пакетов и установите сам тулкит:
+3. **Установите toolkit**
+
 ```bash
 sudo apt-get update
 sudo apt-get install -y nvidia-container-toolkit
-
 ```
 
+*Проверка:* пакет `nvidia-container-toolkit` настроился без ошибок.
 
-*Проверка:* в конце вывода должно быть написано, что пакет `nvidia-container-toolkit` настроен.
-4. **Подключите тулкит к Docker и перезапустите службу**
-Эта команда прописывает конфигурацию видеокарты внутрь настроек Docker:
+4. **Подключите runtime к Docker и перезапустите демон**
+
 ```bash
 sudo nvidia-ctk runtime configure --runtime=docker
-sudo systemctl restart docker
-
+sudo service docker restart
+# если service нет: sudo systemctl restart docker
 ```
 
+*Проверка:* `nvidia-ctk` обновил `/etc/docker/daemon.json`; после рестарта снова `docker version` показывает Server.
 
-*Проверка:* выполните `sudo systemctl status docker` — статус должен быть **`active (running)`**.
-5. **Финальная проверка проброса видеокарты**
-Запустите тестовый мини-контейнер, который попробует увидеть вашу видеокарту:
+5. **Проверка: GPU виден из контейнера**
+
 ```bash
-docker run --rm --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi
-
+docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
 ```
 
+*Проверка:* внутри контейнера та же таблица `nvidia-smi` с вашей картой. После этого шаг 2 закрыт → [03-env.md](03-env.md).
 
-*Проверка:* в терминале должна вывестись знакомая таблица `nvidia-smi` с моделью вашей карты (например, RTX 3060) и объемом памяти. После этого сервер полностью готов к развертыванию `vLLM`.
+---
+
+### Типичные ошибки на этом шаге
+
+* **Смотрели только `docker --version`.** Это клиент. Демон подтверждает только блок `Server` в `docker version` / `docker info`.
+* **После install ждали, что systemd всегда поднимет службу.** На части арендованных VM `enable --now` падает, а `service docker start` — нет. Не путайте с «обязательно DinD / мы внутри чужого контейнера»: если `service` поднял Server, вы на нормальном хосте с живым Docker.
+* **Сразу `compose up` без toolkit.** Образы скачаются, а GPU в `vLLM` не появится — сначала шаг 5 этой главы.

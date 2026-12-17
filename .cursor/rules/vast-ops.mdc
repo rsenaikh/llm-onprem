@@ -12,7 +12,8 @@ Serverless (`study/docs/vast/serverless.md`) — другая тема, не «�
 ## Предусловия
 
 - `pip install -r scripts/vast/requirements-vast.txt` (`vastai==0.2.5` на Py3.9).
-- Ключ: `scripts/vast/vast-api-key.txt` (64 hex, без BOM). Не просить и не печатать в чат.
+- API-ключ: `scripts/vast/vast-api-key.txt` (64 hex, без BOM). Не просить и не печатать в чат.
+- SSH: до rent пара ключей на ПК; без `--ssh-pub` — `id_ed25519.pub`, затем `id_rsa.pub`. `vast-rent` заливает pub. Человеку: `study/docs/onprem/setup/00-ssh-access.md`.
 - Вызывать скрипты / `vast_lib` (сами подставят `--api-key`).
 - «Возьми машину» / «уничтожь» = согласие на деньги / destroy.
 
@@ -26,6 +27,6 @@ Serverless (`study/docs/vast/serverless.md`) — другая тема, не «�
 
 ## Ловушки (коротко)
 
-- BOM в ключе; `vms_enabled` только клиентским фильтром; предпочитать `gpu_frac==1`; SSH — содержимое `.pub`, не путь; `--disk` может урезать оффер; `instance_api_key` не печатать (`redact_secrets`); SSH: прямой `IP:ports[22]` над proxy `sshN.vast.ai:ssh_port` (proxy часто Connection refused).
+- BOM в ключе; `vms_enabled` только клиентским фильтром; предпочитать `gpu_frac==1`; SSH — содержимое `.pub`, не путь; `--disk` может урезать оффер; `instance_api_key` не печатать (`redact_secrets`); SSH: прямой `IP:ports[22]` над proxy `sshN.vast.ai:ssh_port` (proxy часто Connection refused); после `get.docker.com` проверять блок `Server` в `docker version` — иначе `service docker start` (systemd enable иногда fails).
 
 Заметки аренды: `study/docs/vast/setup.md`.

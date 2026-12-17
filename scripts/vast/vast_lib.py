@@ -191,15 +191,29 @@ def format_offer(row: Dict[str, Any]) -> str:
     )
 
 
+def default_ssh_pubkey() -> str:
+    """Без --ssh-pub: сначала id_ed25519.pub, иначе id_rsa.pub (существующий файл)."""
+    ssh_dir = os.path.join(os.path.expanduser("~"), ".ssh")
+    for name in ("id_ed25519.pub", "id_rsa.pub"):
+        candidate = os.path.join(ssh_dir, name)
+        if os.path.isfile(candidate):
+            return candidate
+    # ни одного файла — сообщение про основной (новый дефолт)
+    return os.path.join(ssh_dir, "id_ed25519.pub")
+
+
 def ensure_ssh_pubkey(path: Optional[str] = None) -> None:
     """
     Загрузить содержимое pub-ключа в аккаунт.
-    На Windows `vastai create ssh-key C:\\...\\id_rsa.pub` сохраняет ПУТЬ как ключ — нельзя.
+    На Windows `vastai create ssh-key C:\\...\\id_ed25519.pub` сохраняет ПУТЬ как ключ — нельзя.
     """
     if path is None:
-        path = os.path.join(os.path.expanduser("~"), ".ssh", "id_rsa.pub")
+        path = default_ssh_pubkey()
     if not os.path.isfile(path):
-        sys.exit(f"SSH pub key не найден: {path}")
+        sys.exit(
+            f"SSH pub key не найден: {path}\n"
+            "Создай пару: ssh-keygen -t ed25519  (или передай --ssh-pub к существующему .pub)"
+        )
     with open(path, "r", encoding="utf-8") as f:
         material = f.read().strip()
     if not material.startswith(("ssh-", "ecdsa-", "sk-")):

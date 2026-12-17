@@ -40,7 +40,24 @@ apt-get update
 apt-get install -y nvidia-container-toolkit
 
 nvidia-ctk runtime configure --runtime=docker
-systemctl restart docker
+
+# systemctl enable/restart на части VM (Vast и др.) падает; service docker start часто живой.
+restart_docker() {
+  if command -v systemctl >/dev/null 2>&1 && systemctl restart docker 2>/dev/null; then
+    return 0
+  fi
+  if command -v service >/dev/null 2>&1 && service docker restart 2>/dev/null; then
+    return 0
+  fi
+  service docker start 2>/dev/null || true
+}
+
+restart_docker
+sleep 2
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker daemon не отвечает. Попробуй: service docker start" >&2
+  exit 1
+fi
 
 echo "OK: docker $(docker --version)"
 echo "Проверка GPU в контейнере:"

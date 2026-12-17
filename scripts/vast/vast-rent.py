@@ -39,7 +39,11 @@ def main() -> None:
     p.add_argument("--image", default=None)
     p.add_argument("--order", default="dph-")
     p.add_argument("--min-rel", type=float, default=0.95)
-    p.add_argument("--ssh-pub", default=None, help="путь к *.pub (по умолчанию ~/.ssh/id_rsa.pub)")
+    p.add_argument(
+        "--ssh-pub",
+        default=None,
+        help="путь к *.pub (без флага: id_ed25519.pub, затем id_rsa.pub)",
+    )
     p.add_argument("--skip-ssh", action="store_true")
     p.add_argument("--yes", action="store_true", help="реально создать")
     args = p.parse_args()
