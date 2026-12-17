@@ -40,3 +40,23 @@ cat "${TMPDIR}"/r*.sum | sort -n
 echo "--- sample body (request 1) ---"
 head -c 500 "${TMPDIR}/r1.txt" || true
 echo
+if command -v python3 >/dev/null 2>&1 && [[ -s "${TMPDIR}/r1.txt" ]]; then
+  python3 - "${TMPDIR}/r1.txt" <<'PY'
+import json, sys
+path = sys.argv[1]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+except Exception as exc:
+    print(f"sample_usage: (не JSON) {exc}")
+    raise SystemExit(0)
+usage = data.get("usage") or {}
+text = (((data.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+print(
+    "sample_usage:",
+    f"prompt_tokens={usage.get('prompt_tokens')}",
+    f"completion_tokens={usage.get('completion_tokens')}",
+    f"total_tokens={usage.get('total_tokens')}",
+)
+print("sample_reply:", text[:120].replace("\n", " "))
+PY
+fi

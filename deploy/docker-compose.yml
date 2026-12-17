@@ -38,6 +38,9 @@ services:
       - --host=0.0.0.0
       - --port=8000
       - --api-key=${OPENAI_API_KEY:-sk-local}
+      # Open WebUI использует native tool calling; Qwen2.5 — Hermes-формат.
+      - --enable-auto-tool-choice
+      - --tool-call-parser=hermes
     ports:
       - "${VLLM_PORT:-8000}:8000"
     volumes:
@@ -70,6 +73,13 @@ services:
       OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-local}
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      # Не занимать контекст 4096 полными описаниями всех встроенных инструментов.
+      # PersistentConfig: DB не перезаписывать после первого запуска (учебник 03-env).
+      ENABLE_TOOL_SEARCH: "true"
+      TOOL_SEARCH_DEFER_BUILTIN_TOOLS: "true"
+      ENABLE_PERSISTENT_CONFIG: "false"
+      # Базовая модель доступна пользователям; админские права им не нужны.
+      BYPASS_MODEL_ACCESS_CONTROL: "true"
 
 volumes:
   postgres_data:

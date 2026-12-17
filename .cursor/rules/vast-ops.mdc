@@ -20,9 +20,9 @@ Serverless (`study/docs/vast/serverless.md`) — другая тема, не «�
 ## Цикл (как у человека в scripts/vast/README.md)
 
 1. `python scripts/vast/vast-search.py --vm` — показать 2–3 оффера (id, $/h, frac, vm, geo), если не сказали «бери любой».
-2. `python scripts/vast/vast-rent.py --offer-id N --yes` (или `--auto --yes` только при явном ОК).
+2. `python scripts/vast/vast-rent.py --offer-id N --yes` (или `--auto --yes` только при явном ОК). Сохранить `INSTANCE_ID` из вывода — без него нет wait/destroy; списка инстансов в проекте нет.
 3. `python scripts/vast/vast-wait.py ID` → SSH.
-4. Дальше учебник `study/docs/onprem/setup/`.
+4. Дальше учебник `study/docs/onprem/setup/`. WebUI снаружи обычно недоступен (открыт только SSH) — UI через `-L 127.0.0.1:13000:127.0.0.1:3000`, не через `http://IP:3000`.
 5. `python scripts/vast/vast-destroy.py ID --yes`.
 
 ## Ловушки (коротко)

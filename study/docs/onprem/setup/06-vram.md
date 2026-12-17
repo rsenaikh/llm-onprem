@@ -24,7 +24,7 @@
 nvidia-smi
 ```
 
-*Проверка:* видно занято / всего (например `~10200MiB / 12288MiB` при `GPU_MEMORY_UTILIZATION=0.85`). Имеет смысл оставлять примерно **1–1.5 ГБ** запаса под драйвер и накладные расходы CUDA — не загоняйте utilization в `0.95+` без нужды.
+*Проверка:* видно занято / всего. При `GPU_MEMORY_UTILIZATION=0.85` на RTX 3060 12 ГБ на практике часто порядка **~9.3–10.2 ГиБ из 12288 MiB** (зависит от версии vLLM и CUDA graphs) — ориентир «~10 ГБ» из главы 4 не жёсткая норма. Имеет смысл оставлять примерно **1–1.5 ГБ** запаса под драйвер и накладные расходы CUDA — не загоняйте utilization в `0.95+` без нужды.
 
 2. **Посмотрите в логах vLLM, сколько места ушло под KV-кэш**
 
@@ -57,7 +57,7 @@ nano .env
 docker compose up -d vllm
 ```
 
-*Проверка:* `docker compose logs -f vllm` — снова дождитесь `Uvicorn running on http://0.0.0.0:8000` **без** `CUDA out of memory`, затем `Ctrl+C`.
+*Проверка:* `docker compose logs -f vllm` — снова дождитесь `Application startup complete.` / `Starting vLLM server …` и статуса `healthy` **без** `CUDA out of memory`, затем `Ctrl+C`. (В новых образах строки `Uvicorn running` может не быть — см. [04-compose-up](04-compose-up.md).)
 
 5. **Снова сверьте KV-кэш и `nvidia-smi`**
 
@@ -103,7 +103,9 @@ GPU_MEMORY_UTILIZATION=
 ### Типичные ошибки
 
 * **`CUDA out of memory` сразу при старте:** слишком высокий `GPU_MEMORY_UTILIZATION` или большой `MAX_MODEL_LEN`. Снизьте по одному рычагу за раз (`4096`→`2048` или `0.90`→`0.85`) и снова `docker compose up -d vllm`.
+* **Ошибка WebUI `input_tokens` чуть больше `MAX_MODEL_LEN` на коротком «привет»:** сначала уберите раздувание промпта встроенными инструментами (Tool Search в [03-env](03-env.md) / [05-smoke-check](05-smoke-check.md)). Не поднимайте `MAX_MODEL_LEN` «чтобы влезло» — это съест KV-бюджет и concurrency.
 * **Поменяли `.env`, а в логах старые цифры:** нужен `docker compose up -d vllm`, не только `restart`.
 * **Путаете «50 пользователей в системе» и «50 одновременных генераций»:** для VRAM важно второе.
+* **Расчётный `Maximum concurrency …x` из логов приняли за доказательство нагрузки:** это оценка по KV-бюджету. Факт — только [07-load-test](07-load-test.md), и короткий ответ модели ещё не равен 12 длинным диалогам.
 
 Далее — нагрузочный тест: [07-load-test.md](07-load-test.md).

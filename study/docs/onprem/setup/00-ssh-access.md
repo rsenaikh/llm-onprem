@@ -40,4 +40,8 @@ ls
 
 *Проверка:* видны `docker-compose.yml`, `.env.example`, `README.md`. Нет своего remote (локальный Git) — с ноутбука `scp -r deploy ivan@IP_сервера:/home/ivan/`.
 
-На **Vast** шаги 1–3 делает `vast-rent` + образ: логин `root`, SSH из `vast-wait`; шаг 5 тот же `git clone`. Дальше → [01-gpu-driver.md](01-gpu-driver.md).
+На **Vast** шаги 1–3 делает `vast-rent` + образ: логин `root`, SSH из `vast-wait`; шаг 5 тот же `git clone`. Сразу сохраните `INSTANCE_ID` из вывода `vast-rent` (строка `INSTANCE_ID=…`): `vast-wait.py` и `vast-destroy.py` принимают его аргументом, а отдельного скрипта «покажи все мои инстансы» в проекте нет. Повторный вход: `python scripts/vast/vast-wait.py <INSTANCE_ID>` — он же печатает готовый `ssh -p …`.
+
+Если вы гоняете команды на сервер **из Windows PowerShell** одной строкой `ssh … 'сложный bash'`, кавычки внутри часто ломаются (`syntax error near unexpected token`). Интерактивная SSH-сессия и команды из этой главы внутри неё — нормальный путь; для автоматизации надёжнее передать скрипт через файл или `base64 -d | bash`.
+
+Дальше → [01-gpu-driver.md](01-gpu-driver.md).
